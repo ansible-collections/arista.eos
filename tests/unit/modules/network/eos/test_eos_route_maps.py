@@ -580,3 +580,34 @@ class TestEosRoute_MapsModule(TestEosModule):
             },
         ]
         self.assertEqual(parsed_list, result["parsed"])
+
+    def test_eos_route_maps_set_weight(self):
+        set_module_args(
+            dict(
+                config=[
+                    dict(
+                        route_map="mapweight",
+                        entries=[
+                            dict(action="permit", sequence=10, set=dict(weight=100)),
+                            dict(
+                                action="permit",
+                                sequence=20,
+                                set=dict(local_preference=200, weight=100),
+                            ),
+                        ],
+                    ),
+                ],
+                state="rendered",
+            ),
+        )
+        result = self.execute_module(changed=False)
+        self.assertEqual(
+            result["rendered"],
+            [
+                "route-map mapweight permit 10",
+                "set weight 100",
+                "route-map mapweight permit 20",
+                "set local-preference 200",
+                "set weight 100",
+            ],
+        )

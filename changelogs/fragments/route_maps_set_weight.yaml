@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - eos_route_maps - Render ``set.weight`` as ``set weight`` instead of ``set local-preference``.

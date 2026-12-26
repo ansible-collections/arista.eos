@@ -1074,7 +1074,7 @@ class Route_mapsTemplate(NetworkTemplate):
                 $""",
                 re.VERBOSE,
             ),
-            "setval": "set local-preference {{ entries.set.weight }}",
+            "setval": "set weight {{ entries.set.weight }}",
             "compval": "entries.set.weight",
             "result": {
                 "entries": [
