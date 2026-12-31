@@ -245,14 +245,15 @@ class Acls(ConfigBase):
                                 for h_ace in h_acl.get("aces", []):
                                     diff = get_ace_diff(h_ace, want_ace)
                                     if diff:
+                                        h_acl_entry = {
+                                            "name": name,
+                                            "aces": [h_ace],
+                                        }
+                                        if h_acl.get("standard"):
+                                            h_acl_entry["standard"] = h_acl["standard"]
                                         h = {
                                             "afi": afi,
-                                            "acls": [
-                                                {
-                                                    "name": name,
-                                                    "aces": [h_ace],
-                                                },
-                                            ],
+                                            "acls": [h_acl_entry],
                                         }
                                         remove_cmds.append(
                                             del_commands(h, have),
@@ -263,15 +264,17 @@ class Acls(ConfigBase):
                                         h_acl.get("aces", []),
                                     )
                                     if w_diff:
+                                        w_acl_entry = {
+                                            "name": name,
+                                            "aces": [w_ace],
+                                        }
+                                        w_standard = acl.get("standard", h_acl.get("standard"))
+                                        if w_standard:
+                                            w_acl_entry["standard"] = w_standard
                                         w = [
                                             {
                                                 "afi": afi,
-                                                "acls": [
-                                                    {
-                                                        "name": name,
-                                                        "aces": [w_ace],
-                                                    },
-                                                ],
+                                                "acls": [w_acl_entry],
                                             },
                                         ]
                                         cmds = set_commands(w, have)
