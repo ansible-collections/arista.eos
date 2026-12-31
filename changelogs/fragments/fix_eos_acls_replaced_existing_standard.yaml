@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - "eos_acls - Preserve the ``standard`` keyword when replacing ACEs on existing standard ACLs with ``state: replaced`` (https://github.com/ansible-collections/arista.eos/issues/670)."
