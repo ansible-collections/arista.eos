@@ -255,6 +255,231 @@ class TestEosAclsModule(TestEosModule):
         ]
         self.execute_module(changed=True, commands=commands)
 
+    def test_eos_acls_replaced_existing_standard(self):
+        set_module_args(
+            dict(
+                config=[
+                    dict(
+                        afi="ipv4",
+                        acls=[
+                            dict(
+                                name="existing-std-v4",
+                                standard=True,
+                                aces=[
+                                    dict(
+                                        sequence="10",
+                                        grant="permit",
+                                        source=dict(
+                                            host="198.51.100.2",
+                                        ),
+                                    ),
+                                    dict(
+                                        sequence="20",
+                                        grant="deny",
+                                        source=dict(
+                                            any=True,
+                                        ),
+                                    ),
+                                ],
+                            ),
+                            dict(
+                                name="new-std-v4",
+                                standard=True,
+                                aces=[
+                                    dict(
+                                        sequence="10",
+                                        grant="permit",
+                                        source=dict(
+                                            host="198.51.100.3",
+                                        ),
+                                    ),
+                                ],
+                            ),
+                        ],
+                    ),
+                ],
+                state="replaced",
+            ),
+        )
+        commands = [
+            "ip access-list standard existing-std-v4",
+            "no 10",
+            "10 permit host 198.51.100.2",
+            "ip access-list standard new-std-v4",
+            "10 permit host 198.51.100.3",
+        ]
+        self.execute_module(
+            changed=True,
+            commands=commands,
+            sort=False,
+            filename="eos_acls_replaced_standard.cfg",
+        )
+
+    def test_eos_acls_replaced_existing_standard_ipv6(self):
+        set_module_args(
+            dict(
+                config=[
+                    dict(
+                        afi="ipv6",
+                        acls=[
+                            dict(
+                                name="existing-std-v6",
+                                standard=True,
+                                aces=[
+                                    dict(
+                                        sequence="10",
+                                        grant="permit",
+                                        source=dict(
+                                            host="2001:db8::2",
+                                        ),
+                                    ),
+                                    dict(
+                                        sequence="20",
+                                        grant="deny",
+                                        source=dict(
+                                            any=True,
+                                        ),
+                                    ),
+                                ],
+                            ),
+                        ],
+                    ),
+                ],
+                state="replaced",
+            ),
+        )
+        commands = [
+            "ipv6 access-list standard existing-std-v6",
+            "no 10",
+            "10 permit host 2001:db8::2",
+        ]
+        self.execute_module(
+            changed=True,
+            commands=commands,
+            sort=False,
+            filename="eos_acls_replaced_standard.cfg",
+        )
+
+    def test_eos_acls_replaced_existing_standard_remove_only(self):
+        set_module_args(
+            dict(
+                config=[
+                    dict(
+                        afi="ipv4",
+                        acls=[
+                            dict(
+                                name="existing-std-v4",
+                                standard=True,
+                                aces=[
+                                    dict(
+                                        sequence="10",
+                                        grant="permit",
+                                        source=dict(
+                                            host="198.51.100.1",
+                                        ),
+                                    ),
+                                ],
+                            ),
+                        ],
+                    ),
+                ],
+                state="replaced",
+            ),
+        )
+        commands = [
+            "ip access-list standard existing-std-v4",
+            "no 20",
+        ]
+        self.execute_module(
+            changed=True,
+            commands=commands,
+            sort=False,
+            filename="eos_acls_replaced_standard.cfg",
+        )
+
+    def test_eos_acls_replaced_existing_standard_implicit(self):
+        set_module_args(
+            dict(
+                config=[
+                    dict(
+                        afi="ipv4",
+                        acls=[
+                            dict(
+                                name="existing-std-v4",
+                                aces=[
+                                    dict(
+                                        sequence="10",
+                                        grant="permit",
+                                        source=dict(
+                                            host="198.51.100.2",
+                                        ),
+                                    ),
+                                    dict(
+                                        sequence="20",
+                                        grant="deny",
+                                        source=dict(
+                                            any=True,
+                                        ),
+                                    ),
+                                ],
+                            ),
+                        ],
+                    ),
+                ],
+                state="replaced",
+            ),
+        )
+        commands = [
+            "ip access-list standard existing-std-v4",
+            "no 10",
+            "10 permit host 198.51.100.2",
+        ]
+        self.execute_module(
+            changed=True,
+            commands=commands,
+            sort=False,
+            filename="eos_acls_replaced_standard.cfg",
+        )
+
+    def test_eos_acls_replaced_existing_standard_idempotent(self):
+        set_module_args(
+            dict(
+                config=[
+                    dict(
+                        afi="ipv4",
+                        acls=[
+                            dict(
+                                name="existing-std-v4",
+                                standard=True,
+                                aces=[
+                                    dict(
+                                        sequence="10",
+                                        grant="permit",
+                                        source=dict(
+                                            host="198.51.100.1",
+                                        ),
+                                    ),
+                                    dict(
+                                        sequence="20",
+                                        grant="deny",
+                                        source=dict(
+                                            any=True,
+                                        ),
+                                    ),
+                                ],
+                            ),
+                        ],
+                    ),
+                ],
+                state="replaced",
+            ),
+        )
+        self.execute_module(
+            changed=False,
+            commands=[],
+            filename="eos_acls_replaced_standard.cfg",
+        )
+
     def test_eos_acls_replaced_extended(self):
         set_module_args(
             dict(
